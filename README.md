@@ -20,22 +20,8 @@ A modern admin dashboard for a Learning Management System (LMS). It helps platfo
 </p>
 
 <p>
-  <img src="./docs/screenshots/courses.png" width="49%" alt="Courses" />
-  <img src="./docs/screenshots/assignments.png" width="49%" alt="Assignments" />
-</p>
-
-<p>
   <img src="./docs/screenshots/schedule.png" width="49%" alt="Schedule" />
-  <img src="./docs/screenshots/live-sessions.png" width="49%" alt="Live sessions" />
-</p>
-
-<p>
-  <img src="./docs/screenshots/mentors.png" width="49%" alt="Mentors" />
   <img src="./docs/screenshots/organizations.png" width="49%" alt="Organizations" />
-</p>
-
-<p>
-  <img src="./docs/screenshots/settings.png" width="49%" alt="Settings" />
 </p>
 
 ---
