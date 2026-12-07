@@ -1,5 +1,10 @@
+/// <reference types="node" />
 import '@testing-library/jest-dom';
 import '@testing-library/jest-dom/vitest';
+
+process.env.TZ = 'Asia/Jakarta';
+
+vi.mock('@/configs/firebase', () => ({ auth: {} }));
 
 if (typeof window !== 'undefined') {
   HTMLFormElement.prototype.requestSubmit = function (
