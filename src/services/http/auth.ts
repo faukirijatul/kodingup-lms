@@ -47,8 +47,15 @@ export async function logout() {
 }
 
 export function getAuthData() {
-  const data = localStorage.getItem(AUTH_STORAGE_KEY);
-  return data ? JSON.parse(data) : null;
+  const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw);
+  } catch {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    return null;
+  }
 }
 
 export async function refreshAccessToken() {
