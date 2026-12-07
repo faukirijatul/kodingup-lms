@@ -1,127 +1,82 @@
 import { httpClient } from './http';
-import { getAuthData, refreshAccessToken } from '@/services/http/auth';
+import { auth } from '@/configs/firebase';
 
-vi.mock('@/services/http/auth', () => ({
-  getAuthData: vi.fn(),
-  refreshAccessToken: vi.fn(),
-}));
+type FirebaseUser = { getIdToken: () => Promise<string> };
+
+const mockAuth = auth as unknown as { currentUser: FirebaseUser | null };
 
 describe('httpClient', () => {
   const originalFetch = globalThis.fetch;
+  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    globalThis.fetch = vi.fn();
-    vi.useFakeTimers();
+    fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    mockAuth.currentUser = null;
   });
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
-    vi.useRealTimers();
   });
+
+  const getCalledHeaders = () => fetchMock.mock.calls[0][1]?.headers as Headers;
 
   describe('Headers & Authorization Handling', () => {
     it('sets default Content-Type header to application/json', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      fetchMock.mockResolvedValue(
         new Response(JSON.stringify({ success: true }), { status: 200 }),
       );
 
       await httpClient('/api/test');
 
-      expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         '/api/test',
-        expect.objectContaining({
-          headers: expect.any(Headers),
-        }),
+        expect.objectContaining({ headers: expect.any(Headers) }),
       );
-
-      const calledHeaders = vi.mocked(globalThis.fetch).mock.calls[0][1]
-        ?.headers as Headers;
-      expect(calledHeaders.get('Content-Type')).toBe('application/json');
+      expect(getCalledHeaders().get('Content-Type')).toBe('application/json');
     });
 
     it('does not set Content-Type header when body is FormData', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      fetchMock.mockResolvedValue(
         new Response(JSON.stringify({ success: true }), { status: 200 }),
       );
 
       const formData = new FormData();
       await httpClient('/api/upload', { method: 'POST', body: formData });
 
-      const calledHeaders = vi.mocked(globalThis.fetch).mock.calls[0][1]
-        ?.headers as Headers;
-      expect(calledHeaders.has('Content-Type')).toBe(false);
+      expect(getCalledHeaders().has('Content-Type')).toBe(false);
     });
 
-    it('attaches Bearer token to Authorization header when authData is valid', async () => {
-      const now = Date.now();
-      vi.mocked(getAuthData).mockReturnValue({
-        token: 'valid-token',
-        expirationTime: now + 30 * 60 * 1000,
-      });
+    it('does not attach Authorization header when no user is signed in', async () => {
+      fetchMock.mockResolvedValue(
+        new Response(JSON.stringify({ data: 'ok' }), { status: 200 }),
+      );
 
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      await httpClient('/api/public');
+
+      expect(getCalledHeaders().has('Authorization')).toBe(false);
+    });
+
+    it('attaches the Firebase ID token when a user is signed in', async () => {
+      const getIdToken = vi.fn().mockResolvedValue('valid-token');
+      mockAuth.currentUser = { getIdToken };
+
+      fetchMock.mockResolvedValue(
         new Response(JSON.stringify({ data: 'ok' }), { status: 200 }),
       );
 
       await httpClient('/api/protected');
 
-      const calledHeaders = vi.mocked(globalThis.fetch).mock.calls[0][1]
-        ?.headers as Headers;
-      expect(calledHeaders.get('Authorization')).toBe('Bearer valid-token');
-      expect(refreshAccessToken).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Token Expiration & Refresh Logic', () => {
-    it('refreshes token if it expires in less than 20 minutes', async () => {
-      const now = Date.now();
-      vi.setSystemTime(now);
-
-      vi.mocked(getAuthData).mockReturnValue({
-        token: 'old-token',
-        expirationTime: now + 10 * 60 * 1000,
-      });
-      vi.mocked(refreshAccessToken).mockResolvedValue('new-refreshed-token');
-
-      vi.mocked(globalThis.fetch).mockResolvedValue(
-        new Response(JSON.stringify({ success: true }), { status: 200 }),
+      expect(getIdToken).toHaveBeenCalledTimes(1);
+      expect(getCalledHeaders().get('Authorization')).toBe(
+        'Bearer valid-token',
       );
-
-      await httpClient('/api/protected');
-
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      const calledHeaders = vi.mocked(globalThis.fetch).mock.calls[0][1]
-        ?.headers as Headers;
-      expect(calledHeaders.get('Authorization')).toBe(
-        'Bearer new-refreshed-token',
-      );
-    });
-
-    it('throws a session expired error and skips the request when refresh fails', async () => {
-      const now = Date.now();
-      vi.setSystemTime(now);
-
-      vi.mocked(getAuthData).mockReturnValue({
-        token: 'old-token',
-        expirationTime: now + 5 * 60 * 1000,
-      });
-      vi.mocked(refreshAccessToken).mockResolvedValue(null);
-
-      await expect(httpClient('/api/protected')).rejects.toThrow(
-        'Session expired, please log in again',
-      );
-      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
   });
 
   describe('Response Parsing & Error Handling', () => {
     it('returns empty object when response status is 204 No Content', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
-        new Response(null, { status: 204 }),
-      );
+      fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 
       const result = await httpClient('/api/delete');
 
@@ -129,10 +84,7 @@ describe('httpClient', () => {
     });
 
     it('returns empty object when success response has an empty body', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
-        new Response('', { status: 200 }),
-      );
+      fetchMock.mockResolvedValue(new Response('', { status: 200 }));
 
       const result = await httpClient('/api/empty');
 
@@ -140,8 +92,7 @@ describe('httpClient', () => {
     });
 
     it('throws a clear error when success response body is not JSON', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      fetchMock.mockResolvedValue(
         new Response('plain text body', { status: 200 }),
       );
 
@@ -151,8 +102,7 @@ describe('httpClient', () => {
     });
 
     it('throws custom error message from server when response is not ok', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      fetchMock.mockResolvedValue(
         new Response(JSON.stringify({ message: 'Unauthorized access' }), {
           status: 401,
           statusText: 'Unauthorized',
@@ -165,8 +115,7 @@ describe('httpClient', () => {
     });
 
     it('throws default HTTP error status message when server error payload has no message', async () => {
-      vi.mocked(getAuthData).mockReturnValue(null);
-      vi.mocked(globalThis.fetch).mockResolvedValue(
+      fetchMock.mockResolvedValue(
         new Response('Internal Server Error Text', {
           status: 500,
           statusText: 'Server Error',

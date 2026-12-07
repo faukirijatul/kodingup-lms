@@ -29,8 +29,8 @@ export function LoginForm() {
 
   const { mutate, isPending } = useMutation({
     mutationFn: HttpService.login,
-    onSuccess: (data) => {
-      queryClient.setQueryData(authHttpKeys.currentUser, data.user);
+    onSuccess: (user) => {
+      queryClient.setQueryData(authHttpKeys.currentUser, user);
     },
     onError: (error) => {
       console.error(error);

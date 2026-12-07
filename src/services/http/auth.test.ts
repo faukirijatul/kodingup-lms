@@ -1,54 +1,48 @@
-import { getAuthData, refreshAccessToken } from './auth';
-import { AUTH_STORAGE_KEY } from '@/constants/auth';
+import { login, logout } from './auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
-describe('getAuthData', () => {
-  beforeEach(() => {
+vi.mock('firebase/auth', () => ({
+  signInWithEmailAndPassword: vi.fn(),
+  signOut: vi.fn(),
+  onAuthStateChanged: vi.fn(),
+}));
+
+describe('login', () => {
+  it('signs in with Firebase and returns the authenticated user', async () => {
+    const user = { uid: 'uid-1', email: 'user@example.com' };
+    vi.mocked(signInWithEmailAndPassword).mockResolvedValue({ user } as never);
+
+    const result = await login({
+      email: 'user@example.com',
+      password: 'password123',
+    });
+
+    expect(signInWithEmailAndPassword).toHaveBeenCalledWith(
+      expect.anything(),
+      'user@example.com',
+      'password123',
+    );
+    expect(result).toBe(user);
+  });
+
+  it('does not persist any token in localStorage', async () => {
     localStorage.clear();
-  });
+    vi.mocked(signInWithEmailAndPassword).mockResolvedValue({
+      user: { uid: 'uid-1' },
+    } as never);
 
-  it('returns parsed auth data when stored value is valid JSON', () => {
-    const authData = { token: 'abc', refreshToken: 'def' };
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
+    await login({ email: 'user@example.com', password: 'password123' });
 
-    expect(getAuthData()).toEqual(authData);
-  });
-
-  it('returns null when stored auth data is corrupted', () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, '{invalid');
-
-    expect(getAuthData()).toBeNull();
-  });
-
-  it('removes the corrupted entry from localStorage', () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, '{invalid');
-
-    getAuthData();
-
-    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+    expect(localStorage.length).toBe(0);
   });
 });
 
-describe('refreshAccessToken', () => {
-  const originalFetch = globalThis.fetch;
+describe('logout', () => {
+  it('signs out from Firebase', async () => {
+    vi.mocked(signOut).mockResolvedValue();
 
-  beforeEach(() => {
-    localStorage.clear();
-    globalThis.fetch = vi.fn();
-  });
+    await logout();
 
-  afterEach(() => {
-    globalThis.fetch = originalFetch;
-  });
-
-  it('returns null without calling fetch when there is no auth data', async () => {
-    await expect(refreshAccessToken()).resolves.toBeNull();
-    expect(globalThis.fetch).not.toHaveBeenCalled();
-  });
-
-  it('returns null without calling fetch when auth data has no refresh token', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: 'abc' }));
-
-    await expect(refreshAccessToken()).resolves.toBeNull();
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 });

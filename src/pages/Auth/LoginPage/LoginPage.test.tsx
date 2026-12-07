@@ -147,20 +147,15 @@ describe('LoginPage Integration', () => {
 
     it('calls HttpService.login with correct credentials on successful submission', async () => {
       const user = userEvent.setup();
-      const mockAuthData = {
-        user: {
-          uid: '123',
-          email: 'test@example.com',
-          emailVerified: true,
-          displayName: 'Test User',
-          photoURL: null,
-        },
-        token: 'fake-token',
-        refreshToken: 'fake-refresh',
-        expirationTime: 1000,
-      };
+      const mockUser = {
+        uid: '123',
+        email: 'test@example.com',
+        emailVerified: true,
+        displayName: 'Test User',
+        photoURL: null,
+      } as unknown as User;
 
-      mockedHttpService.login.mockResolvedValueOnce(mockAuthData);
+      mockedHttpService.login.mockResolvedValueOnce(mockUser);
 
       renderLoginPage();
 
