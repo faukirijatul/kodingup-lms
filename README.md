@@ -1,6 +1,6 @@
-# KodingUp - Content Management System
+# KodingUp - Learning Management System
 
-A modern, production-ready Content Management System (CMS) designed for Learning Management Systems (LMS) platforms. Built with React 19, TypeScript, Tailwind CSS v4, Radix UI, TanStack Query, and Tiptap rich text editing.
+A modern admin dashboard for a Learning Management System (LMS). It helps platform admins and instructors manage course curricula, schedule live sessions, oversee assignments, track enrolled students, and assign mentors across multi-tenant organizations. Built with React 19, TypeScript, Tailwind CSS v4, Radix UI, TanStack Query, and Tiptap rich text editing.
 
 ![React 19](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
@@ -8,13 +8,41 @@ A modern, production-ready Content Management System (CMS) designed for Learning
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)
 ![TanStack Query](https://img.shields.io/badge/TanStack_Query-5.103-FF4154?logo=reactquery&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-5.0-6E9F18?logo=vitest&logoColor=white)
-![Tests Passed](https://img.shields.io/badge/Tests-54%20Passed-brightgreen?logo=vitest)
+![Tests Passed](https://img.shields.io/badge/Tests-322%20Passed-brightgreen?logo=vitest)
+
+---
+
+## Screenshots
+
+<p>
+  <img src="./docs/screenshots/login.png" width="49%" alt="Sign in" />
+  <img src="./docs/screenshots/students.png" width="49%" alt="Students" />
+</p>
+
+<p>
+  <img src="./docs/screenshots/courses.png" width="49%" alt="Courses" />
+  <img src="./docs/screenshots/assignments.png" width="49%" alt="Assignments" />
+</p>
+
+<p>
+  <img src="./docs/screenshots/schedule.png" width="49%" alt="Schedule" />
+  <img src="./docs/screenshots/live-sessions.png" width="49%" alt="Live sessions" />
+</p>
+
+<p>
+  <img src="./docs/screenshots/mentors.png" width="49%" alt="Mentors" />
+  <img src="./docs/screenshots/organizations.png" width="49%" alt="Organizations" />
+</p>
+
+<p>
+  <img src="./docs/screenshots/settings.png" width="49%" alt="Settings" />
+</p>
 
 ---
 
 ## Overview
 
-**KodingUp - CMS** provides an intuitive administrative dashboard for managing online education workflows. It empowers platform admins and instructors to manage course curricula, schedule live sessions, oversee assignments, track enrolled students, and assign mentors across multi-tenant organizations.
+**KodingUp LMS** is an administrative dashboard for managing online education workflows. It empowers platform admins and instructors to manage course curricula, schedule live sessions, oversee assignments, track enrolled students, and assign mentors across multi-tenant organizations.
 
 ---
 
@@ -49,7 +77,7 @@ A modern, production-ready Content Management System (CMS) designed for Learning
 * **Server State & Caching:** TanStack Query v5 (React Query)
 * **Form Logic:** React Hook Form
 * **Schema Validation:** Zod
-* **HTTP & Media Uploads:** Firebase, ImageKit integration
+* **Auth & Media:** Firebase Auth, ImageKit integration
 
 ### Testing & Quality Assurance
 * **Test Runner:** Vitest v5
@@ -86,3 +114,56 @@ src/
 ├── types/              # Global TypeScript interfaces and domain models
 ├── App.tsx             # Main application entry point
 └── main.tsx            # DOM rendering entry point
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+* Node.js 20+
+* pnpm
+
+### Setup
+
+```bash
+pnpm install
+cp .env.example .env.local
+# then fill in the VITE_* variables in .env.local
+pnpm dev
+```
+
+The app runs at [http://localhost:3000](http://localhost:3000).
+
+### Environment Variables
+
+Copy `.env.example` to `.env.local` and provide the following values:
+
+| Variable | Description |
+| --- | --- |
+| `VITE_API_HOST` | Base URL of the backend API |
+| `VITE_FIREBASE_API_KEY` | Firebase Web API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
+| `VITE_FIREBASE_APP_ID` | Firebase app ID |
+| `VITE_FIREBASE_MEASUREMENT_ID` | Firebase measurement ID |
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Vite dev server on port 3000 |
+| `pnpm build` | Type-check and build for production |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm lint` | Run ESLint |
+| `pnpm test` | Run Vitest in watch mode |
+| `pnpm test:run` | Run the full test suite once |
+
+---
+
+## Testing
+
+The test suite runs without any environment configuration: Firebase is mocked and the timezone is pinned to `Asia/Jakarta` in the test setup, so `pnpm test:run` passes on any machine.
