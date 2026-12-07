@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useNavigate } from 'react-router-dom';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { DayEventsModal } from './DayEventsModal';
 import { AssignmentCard } from './AssignmentCard';
@@ -8,6 +9,17 @@ import { LiveSessionCard } from './LiveSessionCard';
 import type { Assignment } from '@/types/assignment';
 import type { LiveSession } from '@/types/liveSession';
 import type { DayEvents } from '@/types/schedule';
+
+vi.mock('react-router-dom', async () => {
+  const actual =
+    await vi.importActual<typeof import('react-router-dom')>(
+      'react-router-dom',
+    );
+  return {
+    ...actual,
+    useNavigate: vi.fn(),
+  };
+});
 
 vi.mock('@/components/ui/dialog', () => ({
   Dialog: ({ children, open }: { children: ReactNode; open: boolean }) =>
@@ -49,6 +61,12 @@ const mockAssignment: Assignment = {
   dueAt: '2026-06-20T23:59:00.000Z',
 } as unknown as Assignment;
 
+const mockNavigate = vi.fn();
+
+beforeEach(() => {
+  vi.mocked(useNavigate).mockReturnValue(mockNavigate);
+});
+
 describe('AssignmentCard Component', () => {
   it('renders assignment details and formatted dates correctly', () => {
     render(<AssignmentCard assignment={mockAssignment} />);
@@ -79,15 +97,13 @@ describe('AssignmentCard Component', () => {
     ).toBeInTheDocument();
   });
 
-  it('handles "View Assignment" button click and logs assignment ID', () => {
-    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  it('navigates to the assignment detail page on "View Assignment" click', () => {
     render(<AssignmentCard assignment={mockAssignment} />);
 
     const button = screen.getByRole('button', { name: 'View Assignment' });
     fireEvent.click(button);
 
-    expect(consoleSpy).toHaveBeenCalledWith('asg-1');
-    consoleSpy.mockRestore();
+    expect(mockNavigate).toHaveBeenCalledWith('/assignments/asg-1');
   });
 });
 

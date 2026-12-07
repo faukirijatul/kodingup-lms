@@ -3,13 +3,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { COURSE_STATUS_STYLES } from '@/constants/course';
 
-interface CourseStatusProps {
-  courseId: string;
-}
-
-export function CourseStatus({ courseId }: CourseStatusProps) {
-  console.log(courseId);
-
+export function CourseStatus() {
   return (
     <section className="border-dark w-89.5 rounded-lg border">
       <div className="border-dark flex h-14 items-center rounded-t-lg border-b p-5">

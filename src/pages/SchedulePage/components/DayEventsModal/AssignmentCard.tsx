@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { IconCalendar } from '@/components/icons/IconCalendar';
 import { IconClock } from '@/components/icons/IconClock';
@@ -10,6 +11,7 @@ interface AssignmentCardProps {
 }
 
 export function AssignmentCard({ assignment }: AssignmentCardProps) {
+  const navigate = useNavigate();
   const availableDate = parseISO(assignment.availableAt);
   const dueDate = parseISO(assignment.dueAt);
 
@@ -18,15 +20,9 @@ export function AssignmentCard({ assignment }: AssignmentCardProps) {
   const formattedDueDate = format(dueDate, 'EEE, MMM dd, yyyy');
   const formattedTime = format(dueDate, 'hh:mm a');
 
-  const handleViewAssignment = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      const target = event.currentTarget as HTMLElement;
-      const assignmentId = target.dataset.value;
-
-      console.log(assignmentId);
-    },
-    [],
-  );
+  const handleViewAssignment = useCallback(() => {
+    navigate(`/assignments/${assignment.id}`);
+  }, [navigate, assignment.id]);
 
   return (
     <div className="bg-bg-secondary/50 rounded-lg p-7.5">
@@ -69,7 +65,6 @@ export function AssignmentCard({ assignment }: AssignmentCardProps) {
         variant="outline"
         className="w-full bg-[#FF6900] hover:bg-[#FF6900]/80"
         onClick={handleViewAssignment}
-        data-value={assignment.id}
       >
         View Assignment
       </Button>

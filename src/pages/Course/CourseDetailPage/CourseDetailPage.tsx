@@ -21,7 +21,7 @@ export function CourseDetailPage() {
 
       <div className="flex items-start justify-between gap-7.5 px-6 pb-6">
         <CourseSectionsTable courseId={courseId || ''} />
-        <CourseStatus courseId={courseId || ''} />
+        <CourseStatus />
       </div>
     </div>
   );

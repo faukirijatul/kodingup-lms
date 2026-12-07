@@ -35,9 +35,7 @@ vi.mock('./components/CourseSectionsTable', () => ({
 }));
 
 vi.mock('./components/CourseStatus', () => ({
-  CourseStatus: ({ courseId }: { courseId: string }) => (
-    <div data-testid="course-status">Course Status - Course: {courseId}</div>
-  ),
+  CourseStatus: () => <div data-testid="course-status">Course Status</div>,
 }));
 
 describe('CourseDetailPage', () => {
@@ -75,9 +73,7 @@ describe('CourseDetailPage', () => {
     expect(
       screen.getByText('Sections Table - Course: course-abc'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Course Status - Course: course-abc'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Course Status')).toBeInTheDocument();
   });
 
   it('passes correct breadcrumbs structure based on URL parameter', () => {
@@ -109,6 +105,6 @@ describe('CourseDetailPage', () => {
 
     expect(screen.getByText('Course Hero - Course:')).toBeInTheDocument();
     expect(screen.getByText('Sections Table - Course:')).toBeInTheDocument();
-    expect(screen.getByText('Course Status - Course:')).toBeInTheDocument();
+    expect(screen.getByText('Course Status')).toBeInTheDocument();
   });
 });
