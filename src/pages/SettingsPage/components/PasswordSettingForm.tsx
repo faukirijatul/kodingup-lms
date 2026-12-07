@@ -7,24 +7,39 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { PasswordInput } from '@/components/PasswordInput';
 import { Button } from '@/components/ui/button';
+import { HttpService } from '@/services/http';
 
 export function PasswordSettingForm() {
   const {
     handleSubmit,
     control,
+    reset,
     formState: { errors },
   } = useForm<PasswordSettingFormValues>({
     resolver: zodResolver(passwordSettingSchema),
     defaultValues: DEFAULT_PASSWORD_SETTING_FORM_VALUES,
   });
 
-  const handleSubmitForm = useCallback(
-    async (data: PasswordSettingFormValues) => {
-      console.log(data);
+  const { mutate, isPending } = useMutation({
+    mutationFn: HttpService.changePassword,
+    onSuccess: () => {
+      toast.success('Password updated successfully');
+      reset();
     },
-    [],
+    onError: (error) => {
+      toast.error(error.message || 'Failed to update password');
+    },
+  });
+
+  const handleSubmitForm = useCallback(
+    (data: PasswordSettingFormValues) => {
+      mutate(data);
+    },
+    [mutate],
   );
 
   return (
@@ -109,7 +124,9 @@ export function PasswordSettingForm() {
         </div>
 
         <div className="flex justify-end pt-2.5">
-          <Button type="submit">Update Password</Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Updating...' : 'Update Password'}
+          </Button>
         </div>
       </div>
     </form>

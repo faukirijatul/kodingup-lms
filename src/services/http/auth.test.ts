@@ -1,11 +1,23 @@
-import { login, logout } from './auth';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { changePassword, login, logout } from './auth';
+import { auth } from '@/configs/firebase';
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  signInWithEmailAndPassword,
+  signOut,
+  updatePassword,
+} from 'firebase/auth';
 
 vi.mock('firebase/auth', () => ({
   signInWithEmailAndPassword: vi.fn(),
   signOut: vi.fn(),
   onAuthStateChanged: vi.fn(),
+  EmailAuthProvider: { credential: vi.fn() },
+  reauthenticateWithCredential: vi.fn(),
+  updatePassword: vi.fn(),
 }));
+
+const mockAuth = auth as unknown as { currentUser: { email: string } | null };
 
 describe('login', () => {
   it('signs in with Firebase and returns the authenticated user', async () => {
@@ -44,5 +56,44 @@ describe('logout', () => {
     await logout();
 
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('changePassword', () => {
+  const values = {
+    currentPassword: 'oldpassword',
+    newPassword: 'newpassword123',
+    confirmNewPassword: 'newpassword123',
+  };
+
+  beforeEach(() => {
+    mockAuth.currentUser = { email: 'user@example.com' };
+    vi.mocked(EmailAuthProvider.credential).mockReturnValue({} as never);
+    vi.mocked(reauthenticateWithCredential).mockResolvedValue({} as never);
+    vi.mocked(updatePassword).mockResolvedValue();
+  });
+
+  it('reauthenticates with the current password then updates the password', async () => {
+    await changePassword(values);
+
+    expect(EmailAuthProvider.credential).toHaveBeenCalledWith(
+      'user@example.com',
+      'oldpassword',
+    );
+    expect(reauthenticateWithCredential).toHaveBeenCalledTimes(1);
+    expect(updatePassword).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'user@example.com' }),
+      'newpassword123',
+    );
+  });
+
+  it('throws without touching Firebase when no user is signed in', async () => {
+    mockAuth.currentUser = null;
+
+    await expect(changePassword(values)).rejects.toThrow(
+      'You must be signed in to change your password',
+    );
+    expect(reauthenticateWithCredential).not.toHaveBeenCalled();
+    expect(updatePassword).not.toHaveBeenCalled();
   });
 });
