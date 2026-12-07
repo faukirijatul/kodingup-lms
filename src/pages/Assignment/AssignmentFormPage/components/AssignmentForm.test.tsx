@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ComponentPropsWithoutRef } from 'react';
 import { AssignmentForm } from './AssignmentForm';
 import { useCreateAssignment } from '@/hooks/assignments/useCreateAssignment';
-import { useUpdateAssignment } from '@/hooks/assignments/useUpdateLiveSession';
+import { useUpdateAssignment } from '@/hooks/assignments/useUpdateAssignment';
 import { useOrganizationOptions } from '@/hooks/dataOptions/useOrganizationOptions';
 import type { Assignment } from '@/types/assignment';
 
@@ -21,7 +21,7 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@/hooks/assignments/useCreateAssignment');
-vi.mock('@/hooks/assignments/useUpdateLiveSession');
+vi.mock('@/hooks/assignments/useUpdateAssignment');
 vi.mock('@/hooks/dataOptions/useOrganizationOptions');
 
 vi.mock('sonner', () => ({

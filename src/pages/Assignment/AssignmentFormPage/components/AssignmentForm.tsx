@@ -18,7 +18,7 @@ import { DEFAULT_PAGE_SIZE } from '@/constants/pagination';
 import { AssignmentStatus } from './AssignmentStatus';
 import { useCreateAssignment } from '@/hooks/assignments/useCreateAssignment';
 import { toast } from 'sonner';
-import { useUpdateAssignment } from '@/hooks/assignments/useUpdateLiveSession';
+import { useUpdateAssignment } from '@/hooks/assignments/useUpdateAssignment';
 import { RichTextEditor } from '@/components/RichTextEditor/RichTextEditor';
 
 interface AssignmentFormProps {
