@@ -128,6 +128,28 @@ describe('httpClient', () => {
       expect(result).toEqual({});
     });
 
+    it('returns empty object when success response has an empty body', async () => {
+      vi.mocked(getAuthData).mockReturnValue(null);
+      vi.mocked(globalThis.fetch).mockResolvedValue(
+        new Response('', { status: 200 }),
+      );
+
+      const result = await httpClient('/api/empty');
+
+      expect(result).toEqual({});
+    });
+
+    it('throws a clear error when success response body is not JSON', async () => {
+      vi.mocked(getAuthData).mockReturnValue(null);
+      vi.mocked(globalThis.fetch).mockResolvedValue(
+        new Response('plain text body', { status: 200 }),
+      );
+
+      await expect(httpClient('/api/text')).rejects.toThrow(
+        'Unexpected non-JSON response from server',
+      );
+    });
+
     it('throws custom error message from server when response is not ok', async () => {
       vi.mocked(getAuthData).mockReturnValue(null);
       vi.mocked(globalThis.fetch).mockResolvedValue(

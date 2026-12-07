@@ -43,5 +43,12 @@ export async function httpClient<T = unknown>(
     return {} as T;
   }
 
-  return response.json();
+  const text = await response.text();
+  if (!text) return {} as T;
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error('Unexpected non-JSON response from server');
+  }
 }
