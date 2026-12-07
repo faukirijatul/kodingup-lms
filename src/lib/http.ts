@@ -14,9 +14,8 @@ export async function httpClient<T = unknown>(
 
     if (isExpired) {
       const newToken = await refreshAccessToken();
-      if (newToken) {
-        token = newToken;
-      }
+      if (!newToken) throw new Error('Session expired, silakan login ulang');
+      token = newToken;
     }
   }
 

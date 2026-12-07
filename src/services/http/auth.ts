@@ -60,7 +60,7 @@ export function getAuthData() {
 
 export async function refreshAccessToken() {
   const authData = getAuthData();
-  if (!authData.refreshToken) return null;
+  if (!authData?.refreshToken) return null;
 
   try {
     const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;

@@ -99,7 +99,7 @@ describe('httpClient', () => {
       );
     });
 
-    it('falls back to old token if refreshAccessToken returns null', async () => {
+    it('throws a session expired error and skips the request when refresh fails', async () => {
       const now = Date.now();
       vi.setSystemTime(now);
 
@@ -109,15 +109,10 @@ describe('httpClient', () => {
       });
       vi.mocked(refreshAccessToken).mockResolvedValue(null);
 
-      vi.mocked(globalThis.fetch).mockResolvedValue(
-        new Response(JSON.stringify({ success: true }), { status: 200 }),
+      await expect(httpClient('/api/protected')).rejects.toThrow(
+        'Session expired, silakan login ulang',
       );
-
-      await httpClient('/api/protected');
-
-      const calledHeaders = vi.mocked(globalThis.fetch).mock.calls[0][1]
-        ?.headers as Headers;
-      expect(calledHeaders.get('Authorization')).toBe('Bearer old-token');
+      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
   });
 

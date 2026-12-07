@@ -1,4 +1,4 @@
-import { getAuthData } from './auth';
+import { getAuthData, refreshAccessToken } from './auth';
 import { AUTH_STORAGE_KEY } from '@/constants/auth';
 
 describe('getAuthData', () => {
@@ -25,5 +25,30 @@ describe('getAuthData', () => {
     getAuthData();
 
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('refreshAccessToken', () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    localStorage.clear();
+    globalThis.fetch = vi.fn();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('returns null without calling fetch when there is no auth data', async () => {
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it('returns null without calling fetch when auth data has no refresh token', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: 'abc' }));
+
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });
