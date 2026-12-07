@@ -110,7 +110,7 @@ describe('httpClient', () => {
       vi.mocked(refreshAccessToken).mockResolvedValue(null);
 
       await expect(httpClient('/api/protected')).rejects.toThrow(
-        'Session expired, silakan login ulang',
+        'Session expired, please log in again',
       );
       expect(globalThis.fetch).not.toHaveBeenCalled();
     });
